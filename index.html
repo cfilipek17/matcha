@@ -77,12 +77,12 @@ const SITE = "cfilipek17.github.io/matcha";
 
 const SEATS = [
  ["gold","Gold","#E0B400","#1D2A1C","CEO"],["purple","Purple","#7B4FBF","#fff","COO"],
- ["forest","Forest Green","#2E7D32","#fff","Finance Manager"],["sky","Sky Blue","#3BA7E5","#1D2A1C","Staff Accountant"],
- ["orange","Orange","#F08A1C","#1D2A1C","Budget Analyst"],["lime","Lime","#9BCF2E","#1D2A1C","Copywriter"],
- ["red","Red","#D62F2F","#fff","Sales Manager"],["navy","Navy","#1F2F6B","#fff","Account Manager"],
- ["brown","Brown","#8B5A2B","#fff","Operations Coordinator"],["teal","Teal","#169C9C","#fff","IT and Records Admin"],
- ["pink","Pink","#E86AA8","#1D2A1C","Marketing Director"],["tan","Tan","#C9A97A","#1D2A1C","HR Manager"],
- ["silver","Silver","#A3ABB4","#1D2A1C","Brand Designer"],
+ ["magenta","Magenta","#E4428F","#fff","Finance Manager"],["bubblegum","Bubblegum Pink","#F590C4","#1D2A1C","Staff Accountant"],
+ ["violet","Violet","#6F5BD9","#fff","Budget Analyst"],["periwinkle","Periwinkle","#8E9EEB","#1D2A1C","Copywriter"],
+ ["sky","Sky Blue","#86CDEB","#1D2A1C","Sales Manager"],["mint","Mint","#3FCFAE","#1D2A1C","Account Manager"],
+ ["lime","Lime","#6CC92B","#1D2A1C","Operations Coordinator"],["citrus","Citrus","#CDE433","#1D2A1C","IT and Records Admin"],
+ ["orange","Orange","#F5A03C","#1D2A1C","Marketing Director"],["coral","Coral","#EE5A66","#1D2A1C","HR Manager"],
+ ["brown","Brown","#8B5E3C","#fff","Brand Designer"],
 ].map(([id,name,hex,ink,role])=>({id,name,hex,ink,role}));
 const SEAT = Object.fromEntries(SEATS.map(s=>[s.id,s]));
 const DAYS = ["Monday","Tuesday","Wednesday"];
@@ -207,6 +207,7 @@ function lgDone(d){return !!P.lg&&P.lg[d]!=null}
 function tvDone(d){return !!(P.tv&&P.tv[d])}
 function dayDone(d){return !!(P.sp&&P.sp[d])&&!!(P.g&&P.g[d])&&!!P.q[d]&&P.cs[d]!=null&&emDone(d)&&lgDone(d)&&tvDone(d)}
 function renderPlayer(){
+  if(P&&!SEAT[P.seat]){drop(PK);P=null}
   if(!P)return renderJoin();
   const s=SEAT[P.seat],labels=["Mon","Tue","Wed","Wrap-up"];
   document.documentElement.style.setProperty("--seat",s.hex);document.documentElement.style.setProperty("--seat-ink",s.ink);
