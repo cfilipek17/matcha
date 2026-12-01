@@ -153,9 +153,9 @@ const TRIVIA=[
 ];
 /* One mini game a day */
 const GAMES = ["match","build","scramble"];
-const WORDS = [["AHCTMA","MATCHA"],["KSIWH","WHISK"],["YEHNO","HONEY"]];
+const WORDS = [["AHCTMA", "MATCHA"],["KSIWH", "WHISK"],["YEHNO", "HONEY"],["TSIRABA", "BARISTA"],["LNLAAVI", "VANILLA"],["WRBYSTEARR", "STRAWBERRY"]];
 const RECIPE = ["Ice","Ceremonial matcha","Oat milk","Honey"];
-const PAIRS = ["Matcha","Oat milk","Honey"];
+const PAIRS = ["Matcha","Oat milk","Honey","Whisk","Ice","Strawberry"];
 const CASES = [
  {title:"Who gets the credit?", sit:"Last week you pitched the strawberry matcha. Today a store manager presented it to the CEO as their own idea, and everyone loved it.",
   opts:[["Speak up at the next meeting and show your notes","Pfeffer's first rule. Get out of your own way. People who don't claim credit rarely get it."],
@@ -272,17 +272,17 @@ function paneDay(d){
 let G={};
 function gameHTML(d){const kind=GAMES[d],done=!!P.g[d];
   if(kind==="scramble"){const w=G.w||0;
-    return `<h2 style="margin-top:8px">Unscramble the supplies</h2><p class="mute small">Three quick words from the stockroom.</p>
-     ${done?`<p class="ok">Stockroom sorted.</p>`:`<p style="font-size:28px;font-weight:800;letter-spacing:.2em;margin:6px 0">${WORDS[w][0]}</p><p class="small mute">Word ${w+1} of 3</p>
+    return `<h2 style="margin-top:8px">Unscramble the supplies</h2><p class="mute small">${WORDS.length} words from the stockroom. They get harder.</p>
+     ${done?`<p class="ok">Stockroom sorted.</p>`:`<p style="font-size:28px;font-weight:800;letter-spacing:.2em;margin:6px 0">${WORDS[w][0]}</p><p class="small mute">Word ${w+1} of ${WORDS.length}</p>
      <div class="row"><input id="scr" class="field" style="flex:1;text-transform:uppercase" placeholder="Your answer" autocapitalize="characters"><button class="btn" id="scrgo">Check</button></div><p class="msg"></p>`}`}
   if(kind==="build"){const st=G.step||0,order=G.order||(G.order=[...RECIPE].sort(()=>Math.random()-.5));
     return `<h2 style="margin-top:8px">Build a Matchavelli</h2><p class="mute small">Add in order: ${RECIPE.join(", then ")}.</p>
      ${done?`<p class="ok">Order up.</p>`:`<div class="row">${order.map(x=>`<button class="btn ${RECIPE.indexOf(x)<st?"":"ghost"}" data-bd="${esc(x)}" ${RECIPE.indexOf(x)<st?"disabled":""}>${esc(x)}</button>`).join("")}</div><p class="msg"></p>`}`}
   const deck=G.deck||(G.deck=[...PAIRS,...PAIRS].sort(()=>Math.random()-.5)),up=G.up||[],got=G.got||[];
-  return `<h2 style="margin-top:8px">Match the supplies</h2><p class="mute small">Flip two at a time. Find all 3 pairs.</p>
+  return `<h2 style="margin-top:8px">Match the supplies</h2><p class="mute small">Flip two at a time. Find all ${PAIRS.length} pairs.</p>
    ${done?`<p class="ok">All matched.</p>`:`<div class="tiles">${deck.map((x,i)=>`<button class="tile ${got.includes(i)?"got":up.includes(i)?"up":""}" data-tl="${i}">${got.includes(i)||up.includes(i)?esc(x):"?"}</button>`).join("")}</div>`}`}
 function wireGame(d){const kind=GAMES[d];const win=()=>{P.g[d]=true;G={};ps();renderPlayer()};
-  if(kind==="scramble"&&$("#scrgo")){const chk=()=>{const w=G.w||0;if($("#scr").value.trim().toUpperCase()===WORDS[w][1]){G.w=w+1;if(G.w>=WORDS.length)win();else renderPlayer()}else $("#scrgo").closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not quite. Try again.</span>`};
+  if(kind==="scramble"&&$("#scrgo")){const chk=()=>{const w=G.w||0;if($("#scr").value.replace(/\s/g,"").toUpperCase()===WORDS[w][1]){G.w=w+1;if(G.w>=WORDS.length)win();else renderPlayer()}else $("#scrgo").closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not quite. Try again.</span>`};
     $("#scrgo").onclick=chk;$("#scr").onkeydown=e=>{if(e.key==="Enter")chk()}}
   document.querySelectorAll("[data-bd]").forEach(b=>b.onclick=()=>{const st=G.step||0;
     if(b.dataset.bd===RECIPE[st]){G.step=st+1;if(G.step>=RECIPE.length)win();else renderPlayer()}else{G.step=0;renderPlayer();document.querySelector("[data-bd]").closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Wrong order. Start over.</span>`}});
