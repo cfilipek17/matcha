@@ -47,6 +47,7 @@ h1{font-size:34px;line-height:1.05;margin:8px 0}h2{font-size:20px;margin:0 0 8px
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{min-height:78px;border-radius:12px;border:0;font-weight:700;background:#3C6420;color:#fff}.tile.up{background:#fff;color:var(--ink);border:2px solid var(--matcha)}.tile.got{background:#E4F2E1;color:var(--good)}
 .mail{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#FBF9F2}.mail.sent{background:#E4F2E1;border-color:var(--good)}
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.logo{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 6px 10px;font-weight:700;font-size:14px;color:inherit}.logo.pick{border:3px solid var(--matcha)}.opt.wrong-opt{background:#FBE5E2;border-color:var(--bad)}
 .lesson{background:#EEF5E6;border-radius:10px;padding:10px 12px;margin-top:10px}
 .donecard{border-radius:20px;padding:26px 20px;text-align:center;color:var(--seat-ink);background:var(--seat)}
 .donecard .big{font-family:Fraunces,serif;font-size:46px;font-weight:800;line-height:1}
@@ -127,14 +128,29 @@ const INBOX=[
   ["@sdeats (80k followers)","Free drink in exchange for a post?","Marketing"],
   ["New hire","My first day is Monday. Where do I get my uniform?","HR"]],
 ];
-/* One register order a day: ring it up, then make change */
-const PRICES=[["Matcha latte","$6.00"],["Strawberry matcha","$7.00"],["Hojicha latte","$5.50"],["Matcha cookie","$3.25"],["Make it large","+$1.00"],["Oat milk","+$1.00"],["Honey","+$0.50"]];
-const ORDERS=[
- {say:"Two matcha lattes, one with oat milk.",total:13,paid:20},
- {say:"A large strawberry matcha with honey, and a matcha cookie.",total:11.75,paid:20},
- {say:"Three large oat milk matcha lattes and two matcha cookies.",total:30.5,paid:40},
+/* One logo vote a day: no right answer */
+const F='font-family="Fraunces,Georgia,serif" font-weight="800" text-anchor="middle"';
+const LOGOS=[
+ {title:"Pick the new Matchavelli logo",sit:"The Brand Designer made three options for the new store signs. The CEO wants your vote.",opts:[
+  ["The seal",`<circle cx="60" cy="60" r="56" fill="#3C6420"/><circle cx="60" cy="60" r="47" fill="none" stroke="#F5F1E6" stroke-width="2"/><path d="M60 24c13 9 13 27 0 38c-13-11-13-29 0-38z" fill="#AFCF88"/><path d="M60 30v30" stroke="#3C6420" stroke-width="2"/><text x="60" y="80" ${F} font-size="11" fill="#F5F1E6" textLength="84" lengthAdjust="spacingAndGlyphs">MATCHAVELLI</text><text x="60" y="94" ${F} font-size="7" fill="#AFCF88" textLength="40" lengthAdjust="spacingAndGlyphs">EST. 2026</text>`,"Seals look old and trusted. Brands use them to seem like they've been around forever."],
+  ["The wordmark",`<rect x="2" y="2" width="116" height="116" rx="20" fill="#F5F1E6" stroke="#DDD7C6" stroke-width="2"/><text x="60" y="68" ${F} font-size="20" fill="#3C6420" textLength="98" lengthAdjust="spacingAndGlyphs">matchavelli</text><path d="M84 40c5 3 5 9 0 13c-5-4-5-10 0-13z" fill="#9BCF2E"/><rect x="22" y="78" width="76" height="3" rx="1.5" fill="#9BCF2E"/>`,"A wordmark puts the name first. Easy to remember, harder to stand out."],
+  ["The crowned cup",`<rect x="2" y="2" width="116" height="116" rx="20" fill="#1D2A1C"/><path d="M36 56h48l-6 44a6 6 0 0 1-6 5H48a6 6 0 0 1-6-5z" fill="#4F7D2A"/><path d="M38 50l6-24l10 13l6-17l6 17l10-13l6 24z" fill="#E0B400"/><text x="60" y="92" ${F} font-size="26" fill="#F5F1E6">M</text>`,"The crown is a nod to Machiavelli's book The Prince. Bold, a little cocky, and that's the point."]]},
+ {title:"Pick the holiday cup",sit:"Holiday cups go out next week. The Marketing Director narrowed it to three. Which one do we print?",opts:[
+  ["The snowflake",`<rect x="2" y="2" width="116" height="116" rx="20" fill="#22301F"/><g stroke="#F5F1E6" stroke-width="4" stroke-linecap="round"><path d="M60 22v56M36 36l48 28M36 64l48-28"/><path d="M52 26l8 8l8-8M52 74l8-8l8 8"/></g><text x="60" y="102" ${F} font-size="12" fill="#AFCF88" textLength="70" lengthAdjust="spacingAndGlyphs">HOLIDAY</text>`,"Calm and classy. It won't offend anyone, and it won't get many photos either."],
+  ["The ribbon cup",`<rect x="2" y="2" width="116" height="116" rx="20" fill="#F5F1E6" stroke="#DDD7C6" stroke-width="2"/><path d="M34 34h52l-7 70a6 6 0 0 1-6 5H47a6 6 0 0 1-6-5z" fill="#4F7D2A"/><rect x="37" y="58" width="47" height="12" fill="#D62F2F"/><path d="M60 58c-10-14-24-8-14 2zM60 58c10-14 24-8 14 2z" fill="#D62F2F"/><circle cx="60" cy="59" r="4" fill="#A51F1F"/>`,"The cup looks like a gift. People buy gifts for other people, so it can sell more drinks."],
+  ["The gold star",`<rect x="2" y="2" width="116" height="116" rx="20" fill="#D62F2F"/><path d="M60 16l11 24l26 3l-19 18l5 26l-23-13l-23 13l5-26l-19-18l26-3z" fill="#E0B400"/><text x="60" y="106" ${F} font-size="11" fill="#fff" textLength="88" lengthAdjust="spacingAndGlyphs">MATCHA MERRY</text>`,"Loud and festive. It grabs attention fast, and gets old fast too."]]},
+ {title:"Pick the bottle label",sit:"Matchavelli is launching bottled lattes in grocery stores. The shelf is crowded. Which label wins?",opts:[
+  ["The bottle",`<rect x="2" y="2" width="116" height="116" rx="20" fill="#EEF5E6"/><path d="M52 12h16v14c10 6 14 14 14 24v54a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6V50c0-10 4-18 14-24z" fill="#4F7D2A"/><rect x="38" y="58" width="44" height="30" fill="#F5F1E6"/><path d="M60 62c7 5 7 15 0 22c-7-7-7-17 0-22z" fill="#4F7D2A"/>`,"Simple and clear. Shoppers know what it is from across the aisle."],
+  ["The monogram",`<rect x="2" y="2" width="116" height="116" rx="20" fill="#1D2A1C"/><rect x="16" y="16" width="88" height="88" rx="6" fill="none" stroke="#E0B400" stroke-width="2"/><text x="60" y="76" ${F} font-size="40" fill="#F5F1E6" textLength="70" lengthAdjust="spacingAndGlyphs">MV</text>`,"Feels expensive. People pay more for things that look exclusive."],
+  ["The matcha drop",`<rect x="2" y="2" width="116" height="116" rx="20" fill="#fff" stroke="#DDD7C6" stroke-width="2"/><path d="M60 16c16 22 26 36 26 50a26 26 0 0 1-52 0c0-14 10-28 26-50z" fill="#9BCF2E"/><text x="60" y="106" ${F} font-size="12" fill="#3C6420" textLength="80" lengthAdjust="spacingAndGlyphs">matchavelli</text>`,"Bright and friendly. Stands out on a shelf full of dark bottles."]]},
 ];
-const money=n=>"$"+n.toFixed(2);
+const logoSvg=x=>`<svg viewBox="0 0 120 120" width="100%" style="max-width:120px;display:block;margin:0 auto 6px" aria-hidden="true">${x}</svg>`;
+/* One Machiavelli trivia question a day */
+const TRIVIA=[
+ {q:"When did Machiavelli write The Prince?",opts:["1300s","1500s","1700s","1900s"],a:1,why:"He wrote it in 1513, after he lost his government job and was sent to live on his farm outside Florence."},
+ {q:"Machiavelli was a diplomat for which city?",opts:["Rome","Venice","Florence","Milan"],a:2,why:"He served the Republic of Florence for 14 years. When the Medici family took back the city, he was jailed and tortured."},
+ {q:"Finish his most famous idea: \"It is safer to be ___ than loved.\"",opts:["Feared","Rich","Respected","Obeyed"],a:0,why:"His full point: be both if you can. If you must pick one, fear is safer. But never be hated."},
+];
 /* One mini game a day */
 const GAMES = ["match","build","scramble"];
 const WORDS = [["AHCTMA","MATCHA"],["KSIWH","WHISK"],["YEHNO","HONEY"]];
@@ -187,8 +203,9 @@ function renderJoin(){
     P={name:n,seat:ui.pick,day:0,open:[true,false,false,false],q:{},sp:{},g:{},cs:{},miss:0};ps();renderPlayer()};
 }
 function emDone(d){return !!(P.em&&P.em[d])&&P.em[d].length>=INBOX[d].length}
-function rgDone(d){return !!(P.rg&&P.rg[d]>=2)}
-function dayDone(d){return !!(P.sp&&P.sp[d])&&!!(P.g&&P.g[d])&&!!P.q[d]&&P.cs[d]!=null&&emDone(d)&&rgDone(d)}
+function lgDone(d){return !!P.lg&&P.lg[d]!=null}
+function tvDone(d){return !!(P.tv&&P.tv[d])}
+function dayDone(d){return !!(P.sp&&P.sp[d])&&!!(P.g&&P.g[d])&&!!P.q[d]&&P.cs[d]!=null&&emDone(d)&&lgDone(d)&&tvDone(d)}
 function renderPlayer(){
   if(!P)return renderJoin();
   const s=SEAT[P.seat],labels=["Mon","Tue","Wed","Wrap-up"];
@@ -215,9 +232,9 @@ function paneDay(d){
      <button class="btn ghost sm" id="rev">Look back at today's tasks</button>`;
     $("#rev").onclick=()=>{ui.open="review";renderPlayer()};return;
   }
-  P.sp=P.sp||{};P.g=P.g||{};P.em=P.em||{};P.rg=P.rg||{};
-  const n=[P.sp[d],emDone(d),P.g[d],rgDone(d),P.q[d],P.cs[d]!=null].filter(Boolean).length;
-  let html=`<p class="mute small">${DAYS[d]} work. ${n} of 6 done. Finish all 6 to get your ingredient card.</p>`;
+  P.sp=P.sp||{};P.g=P.g||{};P.em=P.em||{};P.lg=P.lg||{};P.tv=P.tv||{};
+  const n=[P.sp[d],emDone(d),P.g[d],lgDone(d),P.q[d],tvDone(d),P.cs[d]!=null].filter(Boolean).length;
+  let html=`<p class="mute small">${DAYS[d]} work. ${n} of 7 done. Finish all 7 to get your ingredient card.</p>`;
   const sp=SPOT[d],spd=!!P.sp[d];
   html+=`<div class="card task ${spd?"done":""}"><span class="pill">1. Work check</span><h2 style="margin-top:8px">${sp.title}</h2><p class="mute small">One thing is wrong. Tap it before it goes out.</p>
    <div class="${sp.kind}">${sp.parts.map((x,i)=>`<button class="tap ${spd&&i===sp.wrong?"right":""}" data-sp="${i}" ${spd?"disabled":""}>${esc(x)}</button>`).join("")}</div><p class="msg">${spd?`<span class="ok">Caught it.</span> ${esc(sp.why)}`:""}</p></div>`;
@@ -226,19 +243,18 @@ function paneDay(d){
    ${INBOX[d].map((e,i)=>{const ok=sent.includes(i);return `<div class="mail ${ok?"sent":""}"><div class="small mute">From: ${esc(e[0])}</div><div style="font-weight:700">${esc(e[1])}</div>${ok?`<div class="ok small">Sent to ${e[2]}</div>`:`<div class="row" style="margin-top:6px">${DEPTS.map(x=>`<button class="btn sm ghost" data-em="${i}" data-dp="${x}">${x}</button>`).join("")}</div>`}</div>`}).join("")}
    <p class="msg">${emd?`<span class="ok">Inbox zero.</span>`:""}</p></div>`;
   html+=`<div class="card task ${P.g[d]?"done":""}"><span class="pill">3. Mini game</span>${gameHTML(d)}</div>`;
-  const od=ORDERS[d],rs=P.rg[d]||0;
-  html+=`<div class="card task ${rs>=2?"done":""}"><span class="pill">4. Register</span><h2 style="margin-top:8px">Ring up the order</h2>
-   <div class="menu">${PRICES.map(x=>`<div class="row" style="justify-content:space-between"><span>${x[0]}</span><span>${x[1]}</span></div>`).join("")}</div>
-   <p style="margin:12px 0 4px"><b>Customer:</b> &ldquo;${esc(od.say)}&rdquo;</p>
-   ${rs>=1?`<p class="ok" style="margin:4px 0">Total ${money(od.total)}</p>`:""}
-   ${rs>=1?`<p style="margin:4px 0">They hand you <b>${money(od.paid)}</b>.</p>`:""}
-   ${rs>=2?`<p class="ok" style="margin:4px 0">Change ${money(od.paid-od.total)}. Order up.</p>`:`<div class="row"><input id="rg" class="field" style="flex:1" inputmode="decimal" placeholder="${rs?"Change to give back":"Order total"}"><button class="btn" id="rggo">Check</button></div>`}
-   <p class="msg"></p></div>`;
+  const lg=LOGOS[d],lp=P.lg[d];
+  html+=`<div class="card task ${lp!=null?"done":""}"><span class="pill">4. Brand vote</span><h2 style="margin-top:8px">${esc(lg.title)}</h2><p>${esc(lg.sit)}</p><p class="mute small">No right answer. Pick the one you'd go with.</p>
+   <div class="logos">${lg.opts.map((o,i)=>`<button class="logo ${lp===i?"pick":""}" data-lg="${i}" ${lp!=null?"disabled":""}>${logoSvg(o[1])}${esc(o[0])}</button>`).join("")}</div>
+   ${lp!=null?`<div class="lesson">${esc(lg.opts[lp][2])}</div>`:""}</div>`;
   const qq=QUIZ[d],qd=!!P.q[d];
   html+=`<div class="card task ${qd?"done":""}"><span class="pill">5. Power check</span><h2 style="margin-top:8px">${esc(qq.q)}</h2>
    <div class="row">${BASES.map(b=>`<button class="btn sm ${qd&&b===qq.a?"":"ghost"}" data-q="${b}" ${qd?"disabled":""}>${b}</button>`).join("")}</div><p class="msg"></p>${qd?`<div class="lesson">${esc(LESSON[qq.a])}</div>`:""}</div>`;
+  const tv=TRIVIA[d],tvd=tvDone(d);
+  html+=`<div class="card task ${tvd?"done":""}"><span class="pill">6. Machiavelli trivia</span><h2 style="margin-top:8px">${esc(tv.q)}</h2>
+   ${tv.opts.map((o,i)=>`<button class="opt ${tvd&&i===tv.a?"pick":""}" data-tv="${i}" ${tvd?"disabled":""}>${esc(o)}</button>`).join("")}<p class="msg"></p>${tvd?`<div class="lesson">${esc(tv.why)}</div>`:""}</div>`;
   const pk=P.cs[d];
-  html+=`<div class="card task ${pk!=null?"done":""}"><span class="pill">6. Make a call</span><h2 style="margin-top:8px">${esc(cs.title)}</h2><p>${esc(cs.sit)}</p><p class="mute small">No right answer. What do you do?</p>
+  html+=`<div class="card task ${pk!=null?"done":""}"><span class="pill">7. Make a call</span><h2 style="margin-top:8px">${esc(cs.title)}</h2><p>${esc(cs.sit)}</p><p class="mute small">No right answer. What do you do?</p>
    ${cs.opts.map((o,i)=>`<button class="opt ${pk===i?"pick":""}" data-c="${i}" ${pk!=null?"disabled":""}>${esc(o[0])}</button>`).join("")}
    ${pk!=null?`<div class="lesson">${esc(cs.opts[pk][1])}</div>`:""}</div>`;
   if(dayDone(d))html+=`<button class="btn" id="back">Back to my DONE screen</button>`;
@@ -247,9 +263,8 @@ function paneDay(d){
   document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{if(b.dataset.q===QUIZ[d].a){P.q[d]=true;ps();renderPlayer()}else{P.miss++;ps();b.classList.add("no");b.closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not quite. Try again.</span>`}});
   document.querySelectorAll("[data-em]").forEach(b=>b.onclick=()=>{const i=+b.dataset.em;
     if(b.dataset.dp===INBOX[d][i][2]){P.em[d]=[...(P.em[d]||[]),i];ps();renderPlayer()}else{P.miss++;ps();b.classList.add("no");b.closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not that team. Read it again.</span>`}});
-  if($("#rggo")){const chk=()=>{const od=ORDERS[d],rs=P.rg[d]||0,want=rs?od.paid-od.total:od.total,v=parseFloat($("#rg").value.replace(/[$,\s]/g,""));
-      if(Math.round(v*100)===Math.round(want*100)){P.rg[d]=rs+1;ps();renderPlayer()}else{P.miss++;ps();$("#rggo").closest(".card").querySelector(".msg").innerHTML=`<span class="bad">${rs?"That's not the right change.":"That's not the total."} Add it up again.</span>`}};
-    $("#rggo").onclick=chk;$("#rg").onkeydown=e=>{if(e.key==="Enter")chk()}}
+  document.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{P.lg[d]=+b.dataset.lg;ps();renderPlayer()});
+  document.querySelectorAll("[data-tv]").forEach(b=>b.onclick=()=>{if(+b.dataset.tv===TRIVIA[d].a){P.tv[d]=true;ps();renderPlayer()}else{P.miss++;ps();b.classList.add("wrong-opt");b.closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not quite. Try again.</span>`}});
   wireGame(d);
   document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{P.cs[d]=+b.dataset.c;ps();renderPlayer()});
   if($("#back"))$("#back").onclick=()=>{ui.open=null;renderPlayer()};
@@ -286,14 +301,14 @@ const NK="mv6-narr";
 const PH=[{name:"Monday morning meeting",min:7,day:-1,say:"Our Matchavelli recipe was leaked. Two people in this room are secretly stocking the closed Old Town store to open a copycat shop. Find them by Wednesday.",
   script:"CEO and COO open in character. Hand out role sheets and sealed thief slips (each thief slip includes one spare dock pass). Players open the link and tap their color. Leave the rules on screen."}];
 DAYS.forEach((dn,i)=>{
-  PH.push({name:dn+", work",min:6,day:i,pw:i,say:(i?"Unlock "+dn+" with the password. ":"")+"Do your 6 tasks. When you see DONE, raise your hand and the COO brings your ingredient card, and maybe a dock pass.",script:"COO walks to anyone with a hand up, checks the DONE screen, gives an ingredient card, and decides who gets a dock pass. Late finishers get theirs last."});
+  PH.push({name:dn+", work",min:6,day:i,pw:i,say:(i?"Unlock "+dn+" with the password. ":"")+"Do your 7 tasks. When you see DONE, raise your hand and the COO brings your ingredient card, and maybe a dock pass.",script:"COO walks to anyone with a hand up, checks the DONE screen, gives an ingredient card, and decides who gets a dock pass. Late finishers get theirs last."});
   PH.push({name:dn+", talk",min:4,day:i,passes:true,say:`${PASSES[i]} dock passes today. You can't deliver your own card. Hand it to someone you trust, in the open. They deliver it or pass it on. Nobody holds a card when the dock closes.`,script:"Passes went out with the cards. Operations Coordinator runs the dock line, one at a time. Call time at 0:00."});
   PH.push({name:dn+", count",min:1,day:i,say:"Dock is closed. Counting.",script:"Open Old Town only. Count it, write the number on the whiteboard, and seal the cards in an envelope marked "+dn+". Anyone still holding a card is named as late."});
   PH.push({name:dn+(i===2?", final vote":", meeting"),min:5,day:i,say:i===0?"Missing orders are on the board. No firing today. Talk it through.":i===1?"Monday's envelope is open. Whose cards went missing, and who did they give them to? Then vote.":"Tuesday's and today's envelopes are open. Last vote. If a thief survives and Old Town has 5 or more, the thieves win.",
     script:i===0?"No firing on Monday. Marketing Director opens with 30 seconds. CEO runs the floor.":i===1?"Read Monday's envelope out loud, color by color. Marketing Director opens, CEO runs the floor, show of hands, CEO breaks ties.":"Read Tuesday's and Wednesday's envelopes. Final vote. Then reveal the thieves."});
 });
 PH.push({name:"Reveal and debrief",min:12,day:3,pw:3,say:"Unlock Wrap-up with the password. Thieves, stand up. Then let's talk.",script:"Thieves reveal themselves and explain how they got cards. Then go through the questions on screen."});
-const RULES=["Two secret thieves want 5 cards in the closed Old Town store.","Finish your 6 phone tasks, raise your hand, and the COO brings your card.","You can't deliver your own card. Hand it off in the open.","Only people with a dock pass can deliver. Passes get scarcer each day.","You can deliver a card or pass it on. Nobody holds one when the dock closes.","The dock is private, one person at a time.","Missing colors are revealed the next day. Wednesday's are revealed right away.","No firing Monday. Show of hands after that, CEO breaks ties.","Thieves win with 5 or more in Old Town and one thief still employed. Everyone else wins otherwise."];
+const RULES=["Two secret thieves want 5 cards in the closed Old Town store.","Finish your 7 phone tasks, raise your hand, and the COO brings your card.","You can't deliver your own card. Hand it off in the open.","Only people with a dock pass can deliver. Passes get scarcer each day.","You can deliver a card or pass it on. Nobody holds one when the dock closes.","The dock is private, one person at a time.","Missing colors are revealed the next day. Wednesday's are revealed right away.","No firing Monday. Show of hands after that, CEO breaks ties.","Thieves win with 5 or more in Old Town and one thief still employed. Everyone else wins otherwise."];
 function blankN(){return {ph:0,endsAt:null,remain:PH[0].min*60,run:false}}
 let N=load(NK)||blankN();
 function ns(){save(NK,N)}
