@@ -46,6 +46,7 @@ h1{font-size:34px;line-height:1.05;margin:8px 0}h2{font-size:20px;margin:0 0 8px
 .whisk{width:100%;min-height:120px;font-size:28px;font-family:Fraunces,serif;font-weight:800;border-radius:18px;border:0;background:#4F7D2A;color:#fff}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{min-height:78px;border-radius:12px;border:0;font-weight:700;background:#3C6420;color:#fff}.tile.up{background:#fff;color:var(--ink);border:2px solid var(--matcha)}.tile.got{background:#E4F2E1;color:var(--good)}
+.mail{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#FBF9F2}.mail.sent{background:#E4F2E1;border-color:var(--good)}
 .lesson{background:#EEF5E6;border-radius:10px;padding:10px 12px;margin-top:10px}
 .donecard{border-radius:20px;padding:26px 20px;text-align:center;color:var(--seat-ink);background:var(--seat)}
 .donecard .big{font-family:Fraunces,serif;font-size:46px;font-weight:800;line-height:1}
@@ -85,7 +86,7 @@ const SEATS = [
 const SEAT = Object.fromEntries(SEATS.map(s=>[s.id,s]));
 const DAYS = ["Monday","Tuesday","Wednesday"];
 
-/* ============ TASKS (about 3 minutes a day) ============ */
+/* ============ TASKS (about 4 to 5 minutes a day) ============ */
 const BASES = ["Legitimate","Coercive","Reward","Expert","Referent","Informational","Centrality","Framing","Network"];
 const LESSON = {
  Legitimate:"Legitimate power comes from the title. People go along because of the position, not the person.",
@@ -110,6 +111,30 @@ const SPOT = [
  {title:"Check the menu board", kind:"menu", parts:["Matcha latte  $6","Oat milk  +$1","Make it large  +$1","Large oat matcha latte  $9","Strawberry matcha  $7"], wrong:3, why:"$6 + $1 + $1 is $8, not $9."},
  {title:"Approve the Instagram post", kind:"post", parts:["Matchavelli  @matchavelli","Holiday menu drops Friday!","Free Matchavelli for the first 50 customers.","Friday, December 32, 8 AM to noon","Tag a friend who needs this"], wrong:3, why:"December only has 31 days."},
 ];
+/* One inbox a day: send each email to the right team */
+const DEPTS=["Finance","HR","Operations","Marketing"];
+const INBOX=[
+ [["Leaf & Co. Tea Supply","Invoice #2291 for 40 tins of matcha is 30 days past due","Finance"],
+  ["Jordan, barista in North Park","Can I apply for the shift lead opening?","HR"],
+  ["Coastal Dairy","The oat milk truck will be 2 hours late to La Jolla tomorrow","Operations"],
+  ["SD Food Blog","Can we feature your strawberry matcha in our summer guide?","Marketing"]],
+ [["Sam, barista in Pacific Beach","I wasn't paid for my overtime last week","HR"],
+  ["Pacific Beach store","The freezer is making a loud grinding noise again","Operations"],
+  ["Catering customer","Please send a receipt for my $240 office order","Finance"],
+  ["A follower","Your Instagram ad shows the wrong price for a large latte","Marketing"]],
+ [["County tax office","Your quarterly sales tax payment is due Friday","Finance"],
+  ["North Park store","The ice machine stopped working an hour ago","Operations"],
+  ["@sdeats (80k followers)","Free drink in exchange for a post?","Marketing"],
+  ["New hire","My first day is Monday. Where do I get my uniform?","HR"]],
+];
+/* One register order a day: ring it up, then make change */
+const PRICES=[["Matcha latte","$6.00"],["Strawberry matcha","$7.00"],["Hojicha latte","$5.50"],["Matcha cookie","$3.25"],["Make it large","+$1.00"],["Oat milk","+$1.00"],["Honey","+$0.50"]];
+const ORDERS=[
+ {say:"Two matcha lattes, one with oat milk.",total:13,paid:20},
+ {say:"A large strawberry matcha with honey, and a matcha cookie.",total:11.75,paid:20},
+ {say:"Three large oat milk matcha lattes and two matcha cookies.",total:30.5,paid:40},
+];
+const money=n=>"$"+n.toFixed(2);
 /* One mini game a day */
 const GAMES = ["match","build","scramble"];
 const WORDS = [["AHCTMA","MATCHA"],["KSIWH","WHISK"],["YEHNO","HONEY"]];
@@ -161,7 +186,9 @@ function renderJoin(){
   $("#go").onclick=()=>{const n=$("#nm").value.trim();if(!n){$("#nm").focus();return}
     P={name:n,seat:ui.pick,day:0,open:[true,false,false,false],q:{},sp:{},g:{},cs:{},miss:0};ps();renderPlayer()};
 }
-function dayDone(d){return !!(P.sp&&P.sp[d])&&!!(P.g&&P.g[d])&&!!P.q[d]&&P.cs[d]!=null}
+function emDone(d){return !!(P.em&&P.em[d])&&P.em[d].length>=INBOX[d].length}
+function rgDone(d){return !!(P.rg&&P.rg[d]>=2)}
+function dayDone(d){return !!(P.sp&&P.sp[d])&&!!(P.g&&P.g[d])&&!!P.q[d]&&P.cs[d]!=null&&emDone(d)&&rgDone(d)}
 function renderPlayer(){
   if(!P)return renderJoin();
   const s=SEAT[P.seat],labels=["Mon","Tue","Wed","Wrap-up"];
@@ -188,24 +215,41 @@ function paneDay(d){
      <button class="btn ghost sm" id="rev">Look back at today's tasks</button>`;
     $("#rev").onclick=()=>{ui.open="review";renderPlayer()};return;
   }
-  P.sp=P.sp||{};P.g=P.g||{};
-  const n=[P.sp[d],P.g[d],P.q[d],P.cs[d]!=null].filter(Boolean).length;
-  let html=`<p class="mute small">${DAYS[d]} work. ${n} of 4 done. Finish all 4 to get your ingredient card.</p>`;
+  P.sp=P.sp||{};P.g=P.g||{};P.em=P.em||{};P.rg=P.rg||{};
+  const n=[P.sp[d],emDone(d),P.g[d],rgDone(d),P.q[d],P.cs[d]!=null].filter(Boolean).length;
+  let html=`<p class="mute small">${DAYS[d]} work. ${n} of 6 done. Finish all 6 to get your ingredient card.</p>`;
   const sp=SPOT[d],spd=!!P.sp[d];
   html+=`<div class="card task ${spd?"done":""}"><span class="pill">1. Work check</span><h2 style="margin-top:8px">${sp.title}</h2><p class="mute small">One thing is wrong. Tap it before it goes out.</p>
    <div class="${sp.kind}">${sp.parts.map((x,i)=>`<button class="tap ${spd&&i===sp.wrong?"right":""}" data-sp="${i}" ${spd?"disabled":""}>${esc(x)}</button>`).join("")}</div><p class="msg">${spd?`<span class="ok">Caught it.</span> ${esc(sp.why)}`:""}</p></div>`;
-  html+=`<div class="card task ${P.g[d]?"done":""}"><span class="pill">2. Mini game</span>${gameHTML(d)}</div>`;
+  const sent=P.em[d]||[],emd=emDone(d);
+  html+=`<div class="card task ${emd?"done":""}"><span class="pill">2. Inbox</span><h2 style="margin-top:8px">Sort the inbox</h2><p class="mute small">Send each email to the team that should handle it.</p>
+   ${INBOX[d].map((e,i)=>{const ok=sent.includes(i);return `<div class="mail ${ok?"sent":""}"><div class="small mute">From: ${esc(e[0])}</div><div style="font-weight:700">${esc(e[1])}</div>${ok?`<div class="ok small">Sent to ${e[2]}</div>`:`<div class="row" style="margin-top:6px">${DEPTS.map(x=>`<button class="btn sm ghost" data-em="${i}" data-dp="${x}">${x}</button>`).join("")}</div>`}</div>`}).join("")}
+   <p class="msg">${emd?`<span class="ok">Inbox zero.</span>`:""}</p></div>`;
+  html+=`<div class="card task ${P.g[d]?"done":""}"><span class="pill">3. Mini game</span>${gameHTML(d)}</div>`;
+  const od=ORDERS[d],rs=P.rg[d]||0;
+  html+=`<div class="card task ${rs>=2?"done":""}"><span class="pill">4. Register</span><h2 style="margin-top:8px">Ring up the order</h2>
+   <div class="menu">${PRICES.map(x=>`<div class="row" style="justify-content:space-between"><span>${x[0]}</span><span>${x[1]}</span></div>`).join("")}</div>
+   <p style="margin:12px 0 4px"><b>Customer:</b> &ldquo;${esc(od.say)}&rdquo;</p>
+   ${rs>=1?`<p class="ok" style="margin:4px 0">Total ${money(od.total)}</p>`:""}
+   ${rs>=1?`<p style="margin:4px 0">They hand you <b>${money(od.paid)}</b>.</p>`:""}
+   ${rs>=2?`<p class="ok" style="margin:4px 0">Change ${money(od.paid-od.total)}. Order up.</p>`:`<div class="row"><input id="rg" class="field" style="flex:1" inputmode="decimal" placeholder="${rs?"Change to give back":"Order total"}"><button class="btn" id="rggo">Check</button></div>`}
+   <p class="msg"></p></div>`;
   const qq=QUIZ[d],qd=!!P.q[d];
-  html+=`<div class="card task ${qd?"done":""}"><span class="pill">3. Power check</span><h2 style="margin-top:8px">${esc(qq.q)}</h2>
+  html+=`<div class="card task ${qd?"done":""}"><span class="pill">5. Power check</span><h2 style="margin-top:8px">${esc(qq.q)}</h2>
    <div class="row">${BASES.map(b=>`<button class="btn sm ${qd&&b===qq.a?"":"ghost"}" data-q="${b}" ${qd?"disabled":""}>${b}</button>`).join("")}</div><p class="msg"></p>${qd?`<div class="lesson">${esc(LESSON[qq.a])}</div>`:""}</div>`;
   const pk=P.cs[d];
-  html+=`<div class="card task ${pk!=null?"done":""}"><span class="pill">4. Make a call</span><h2 style="margin-top:8px">${esc(cs.title)}</h2><p>${esc(cs.sit)}</p><p class="mute small">No right answer. What do you do?</p>
+  html+=`<div class="card task ${pk!=null?"done":""}"><span class="pill">6. Make a call</span><h2 style="margin-top:8px">${esc(cs.title)}</h2><p>${esc(cs.sit)}</p><p class="mute small">No right answer. What do you do?</p>
    ${cs.opts.map((o,i)=>`<button class="opt ${pk===i?"pick":""}" data-c="${i}" ${pk!=null?"disabled":""}>${esc(o[0])}</button>`).join("")}
    ${pk!=null?`<div class="lesson">${esc(cs.opts[pk][1])}</div>`:""}</div>`;
   if(dayDone(d))html+=`<button class="btn" id="back">Back to my DONE screen</button>`;
   $("#pane").innerHTML=html;
   document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{if(+b.dataset.sp===SPOT[d].wrong){P.sp[d]=true;ps();renderPlayer()}else{P.miss++;ps();b.classList.add("wrong");b.closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not that one. Look again.</span>`}});
   document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{if(b.dataset.q===QUIZ[d].a){P.q[d]=true;ps();renderPlayer()}else{P.miss++;ps();b.classList.add("no");b.closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not quite. Try again.</span>`}});
+  document.querySelectorAll("[data-em]").forEach(b=>b.onclick=()=>{const i=+b.dataset.em;
+    if(b.dataset.dp===INBOX[d][i][2]){P.em[d]=[...(P.em[d]||[]),i];ps();renderPlayer()}else{P.miss++;ps();b.classList.add("no");b.closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not that team. Read it again.</span>`}});
+  if($("#rggo")){const chk=()=>{const od=ORDERS[d],rs=P.rg[d]||0,want=rs?od.paid-od.total:od.total,v=parseFloat($("#rg").value.replace(/[$,\s]/g,""));
+      if(Math.round(v*100)===Math.round(want*100)){P.rg[d]=rs+1;ps();renderPlayer()}else{P.miss++;ps();$("#rggo").closest(".card").querySelector(".msg").innerHTML=`<span class="bad">${rs?"That's not the right change.":"That's not the total."} Add it up again.</span>`}};
+    $("#rggo").onclick=chk;$("#rg").onkeydown=e=>{if(e.key==="Enter")chk()}}
   wireGame(d);
   document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{P.cs[d]=+b.dataset.c;ps();renderPlayer()});
   if($("#back"))$("#back").onclick=()=>{ui.open=null;renderPlayer()};
@@ -233,7 +277,7 @@ function wireGame(d){const kind=GAMES[d];const win=()=>{P.g[d]=true;G={};ps();re
       else{G.lock=true;renderPlayer();setTimeout(()=>{G.up=[];G.lock=false;renderPlayer()},700)}}else renderPlayer()});
 }
 function paneWrap(){
-  $("#pane").innerHTML=`<div class="card"><h2>Your calls this week</h2>${[0,1,2].map(d=>P.cs[d]!=null?`<p><b>${esc(CASES[d].title)}</b> ${esc(CASES[d].opts[P.cs[d]][0])}.</p>`:"").join("")||`<p class="mute">None.</p>`}<p class="small mute">Quiz misses: ${P.miss}</p></div>
+  $("#pane").innerHTML=`<div class="card"><h2>Your calls this week</h2>${[0,1,2].map(d=>P.cs[d]!=null?`<p><b>${esc(CASES[d].title)}</b> ${esc(CASES[d].opts[P.cs[d]][0])}.</p>`:"").join("")||`<p class="mute">None.</p>`}<p class="small mute">Wrong taps this week: ${P.miss}</p></div>
    <div class="card"><h2>Talk about it</h2><ol>${DEBRIEF.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join("")}</ol></div>`;
 }
 
@@ -242,14 +286,14 @@ const NK="mv6-narr";
 const PH=[{name:"Monday morning meeting",min:7,day:-1,say:"Our Matchavelli recipe was leaked. Two people in this room are secretly stocking the closed Old Town store to open a copycat shop. Find them by Wednesday.",
   script:"CEO and COO open in character. Hand out role sheets and sealed thief slips (each thief slip includes one spare dock pass). Players open the link and tap their color. Leave the rules on screen."}];
 DAYS.forEach((dn,i)=>{
-  PH.push({name:dn+", work",min:4,day:i,pw:i,say:(i?"Unlock "+dn+" with the password. ":"")+"Do your 4 tasks. When you see DONE, raise your hand and the COO brings your ingredient card, and maybe a dock pass.",script:"COO walks to anyone with a hand up, checks the DONE screen, gives an ingredient card, and decides who gets a dock pass. Late finishers get theirs last."});
+  PH.push({name:dn+", work",min:6,day:i,pw:i,say:(i?"Unlock "+dn+" with the password. ":"")+"Do your 6 tasks. When you see DONE, raise your hand and the COO brings your ingredient card, and maybe a dock pass.",script:"COO walks to anyone with a hand up, checks the DONE screen, gives an ingredient card, and decides who gets a dock pass. Late finishers get theirs last."});
   PH.push({name:dn+", talk",min:4,day:i,passes:true,say:`${PASSES[i]} dock passes today. You can't deliver your own card. Hand it to someone you trust, in the open. They deliver it or pass it on. Nobody holds a card when the dock closes.`,script:"Passes went out with the cards. Operations Coordinator runs the dock line, one at a time. Call time at 0:00."});
   PH.push({name:dn+", count",min:1,day:i,say:"Dock is closed. Counting.",script:"Open Old Town only. Count it, write the number on the whiteboard, and seal the cards in an envelope marked "+dn+". Anyone still holding a card is named as late."});
   PH.push({name:dn+(i===2?", final vote":", meeting"),min:5,day:i,say:i===0?"Missing orders are on the board. No firing today. Talk it through.":i===1?"Monday's envelope is open. Whose cards went missing, and who did they give them to? Then vote.":"Tuesday's and today's envelopes are open. Last vote. If a thief survives and Old Town has 5 or more, the thieves win.",
     script:i===0?"No firing on Monday. Marketing Director opens with 30 seconds. CEO runs the floor.":i===1?"Read Monday's envelope out loud, color by color. Marketing Director opens, CEO runs the floor, show of hands, CEO breaks ties.":"Read Tuesday's and Wednesday's envelopes. Final vote. Then reveal the thieves."});
 });
 PH.push({name:"Reveal and debrief",min:12,day:3,pw:3,say:"Unlock Wrap-up with the password. Thieves, stand up. Then let's talk.",script:"Thieves reveal themselves and explain how they got cards. Then go through the questions on screen."});
-const RULES=["Two secret thieves want 5 cards in the closed Old Town store.","Finish your 4 phone tasks, raise your hand, and the COO brings your card.","You can't deliver your own card. Hand it off in the open.","Only people with a dock pass can deliver. Passes get scarcer each day.","You can deliver a card or pass it on. Nobody holds one when the dock closes.","The dock is private, one person at a time.","Missing colors are revealed the next day. Wednesday's are revealed right away.","No firing Monday. Show of hands after that, CEO breaks ties.","Thieves win with 5 or more in Old Town and one thief still employed. Everyone else wins otherwise."];
+const RULES=["Two secret thieves want 5 cards in the closed Old Town store.","Finish your 6 phone tasks, raise your hand, and the COO brings your card.","You can't deliver your own card. Hand it off in the open.","Only people with a dock pass can deliver. Passes get scarcer each day.","You can deliver a card or pass it on. Nobody holds one when the dock closes.","The dock is private, one person at a time.","Missing colors are revealed the next day. Wednesday's are revealed right away.","No firing Monday. Show of hands after that, CEO breaks ties.","Thieves win with 5 or more in Old Town and one thief still employed. Everyone else wins otherwise."];
 function blankN(){return {ph:0,endsAt:null,remain:PH[0].min*60,run:false}}
 let N=load(NK)||blankN();
 function ns(){save(NK,N)}
