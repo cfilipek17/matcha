@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchavelli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly cafe back office. IDEA: the staff tablet at a matcha chain.
+   PICTURE: today's three quick tasks, then a big DONE card to show the COO.
+   COLOUR: matcha green, oat cream, each player's own color. TYPE: Fraunces names, DM Sans body. LAYOUT: one column, phone first. */
+:root{color-scheme:light;--bg:#F5F1E6;--card:#fff;--ink:#1D2A1C;--mute:#677065;--line:#DDD7C6;--matcha:#4F7D2A;--bad:#B3261E;--good:#2E7D32;--seat:#4F7D2A;--seat-ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+h1,h2,.serif{font-family:Fraunces,Georgia,serif}
+h1{font-size:34px;line-height:1.05;margin:8px 0}h2{font-size:20px;margin:0 0 8px}h3{font-size:16px;margin:14px 0 6px}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 100px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.btn{background:var(--matcha);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:700;min-height:44px}
+.btn:disabled{opacity:.45;cursor:default}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.no{background:#FBE5E2;color:var(--bad);border:1px solid var(--bad)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#EDE8D8}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.sw{border:3px solid transparent;border-radius:12px;padding:18px 6px;font-weight:700}.sw.sel{border-color:var(--ink)}
+.top{position:sticky;top:0;z-index:5;background:var(--seat);color:var(--seat-ink);padding:12px 16px}.top .serif{font-size:22px}
+.days{display:flex;gap:6px;margin:6px 0 4px}
+.days button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-weight:700}
+.days button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.days button.lock{color:#B5B0A2}
+.task{border-left:5px solid var(--line)}.task.done{border-left-color:var(--good)}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0}
+.opt.pick{border:2px solid var(--matcha)}
+.label{background:linear-gradient(165deg,#DCEBC6,#AFCF88);border:3px solid #3C6420;border-radius:22px;padding:12px;text-align:center}
+.menu{background:#22301F;color:#F5F1E6;border-radius:12px;padding:12px;font-family:Fraunces,serif}
+.post{border:1px solid #D0D7DC;border-radius:16px;padding:12px;background:#fff}
+.tap{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#FBF9F2;border-radius:10px;padding:10px 12px;margin:6px 0;min-height:44px;color:inherit}
+.label .tap{text-align:center;background:rgba(255,255,255,.6)}.menu .tap{background:transparent;border-color:#4C5E47}
+.tap.wrong{background:#FBE5E2;border-color:var(--bad);color:var(--ink)}.tap.right{background:#E4F2E1;border-color:var(--good);color:var(--ink)}
+.meter{height:16px;background:#E7E1D0;border-radius:8px;overflow:hidden;margin:10px 0}.meter i{display:block;height:100%;background:var(--matcha)}
+.whisk{width:100%;min-height:120px;font-size:28px;font-family:Fraunces,serif;font-weight:800;border-radius:18px;border:0;background:#4F7D2A;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{min-height:78px;border-radius:12px;border:0;font-weight:700;background:#3C6420;color:#fff}.tile.up{background:#fff;color:var(--ink);border:2px solid var(--matcha)}.tile.got{background:#E4F2E1;color:var(--good)}
+.lesson{background:#EEF5E6;border-radius:10px;padding:10px 12px;margin-top:10px}
+.donecard{border-radius:20px;padding:26px 20px;text-align:center;color:var(--seat-ink);background:var(--seat)}
+.donecard .big{font-family:Fraunces,serif;font-size:46px;font-weight:800;line-height:1}
+.demo{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1D2A1C;color:#F5F1E6;padding:8px 12px;font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.demo a,.demo button{color:#1D2A1C;background:#F5F1E6;border:0;border-radius:8px;padding:5px 10px;text-decoration:none;font-weight:700;font-size:13px}
+.demo a.on{background:#AFCF88}
+/* projector */
+.screen{min-height:100vh;background:#18251A;color:#F5F1E6;padding:28px clamp(20px,4vw,48px) 90px}
+.screen .phase{font-family:Fraunces,serif;font-size:clamp(28px,3.4vw,44px)}
+.screen .timer{font-size:clamp(90px,14vw,170px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;margin:4px 0 12px}
+.screen .say{font-size:clamp(19px,2.2vw,26px);max-width:1050px;margin:8px 0}
+.screen .chip{display:inline-block;background:#F5F1E6;color:#18251A;border-radius:12px;padding:4px 16px;font-size:clamp(24px,2.8vw,34px);font-weight:800;letter-spacing:.06em}
+.screen .rules{margin-top:22px;border-top:1px solid #33463A;padding-top:14px;font-size:clamp(15px,1.5vw,18px);opacity:.85;columns:2;column-gap:40px}
+@media(max-width:800px){.screen .rules{columns:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="demo" class="demo"></div>
+<script>
+{
+/* ============ SETTINGS ============ */
+const DEMO = false;                          // false on class day (hides the demo bar)
+const PASSWORDS = ["", "BOBA", "OOLONG", "WHISK"]; // Mon open, Tue, Wed, Wrap-up (shown on the projector)
+const PASSES = [9, 7, 5];
+const SITE = "cfilipek17.github.io/matcha";
+
+const SEATS = [
+ ["gold","Gold","#E0B400","#1D2A1C","CEO"],["purple","Purple","#7B4FBF","#fff","COO"],
+ ["forest","Forest Green","#2E7D32","#fff","Finance Manager"],["sky","Sky Blue","#3BA7E5","#1D2A1C","Staff Accountant"],
+ ["orange","Orange","#F08A1C","#1D2A1C","Budget Analyst"],["lime","Lime","#9BCF2E","#1D2A1C","Copywriter"],
+ ["red","Red","#D62F2F","#fff","Sales Manager"],["navy","Navy","#1F2F6B","#fff","Account Manager"],
+ ["brown","Brown","#8B5A2B","#fff","Operations Coordinator"],["teal","Teal","#169C9C","#fff","IT and Records Admin"],
+ ["pink","Pink","#E86AA8","#1D2A1C","Marketing Director"],["tan","Tan","#C9A97A","#1D2A1C","HR Manager"],
+ ["silver","Silver","#A3ABB4","#1D2A1C","Brand Designer"],
+].map(([id,name,hex,ink,role])=>({id,name,hex,ink,role}));
+const SEAT = Object.fromEntries(SEATS.map(s=>[s.id,s]));
+const DAYS = ["Monday","Tuesday","Wednesday"];
+
+/* ============ TASKS (about 3 minutes a day) ============ */
+const BASES = ["Legitimate","Coercive","Reward","Expert","Referent","Informational","Centrality","Framing","Network"];
+const LESSON = {
+ Legitimate:"Legitimate power comes from the title. People go along because of the position, not the person.",
+ Coercive:"Coercive power is the threat of a penalty. It gets a fast yes and costs trust later.",
+ Reward:"Reward power is the ability to give something people want. It lasts as long as the rewards keep coming.",
+ Expert:"Expert power comes from knowing more. People defer when they believe you know best.",
+ Referent:"Referent power comes from being liked and admired. People help you because they want to.",
+ Informational:"Informational power is having facts others don't. It's strongest before you share it.",
+ Centrality:"Centrality is sitting where the work flows through you. Everyone needs you to get things done.",
+ Framing:"Framing is choosing how a situation is described. The words shape what people decide.",
+ Network:"Network power comes from who you know. Connections give you favors, information and allies.",
+};
+/* One power question a day */
+const QUIZ = [
+ {q:"The Sales Manager tells a barista, \"Hit your matcha upsell target or you're off the weekend schedule.\" What kind of power is that?",a:"Coercive"},
+ {q:"Every delivery to Pacific Beach, La Jolla and North Park goes through the Operations Coordinator. What kind of power is that?",a:"Centrality"},
+ {q:"The Copywriter calls a lost shipment \"a short supply pause\" in the store email. What kind of power is that?",a:"Framing"},
+];
+/* One work check a day: tap the mistake */
+const SPOT = [
+ {title:"Approve the new bottle label", kind:"label", parts:["MATCHAVELLI","Iced Matcha Latte","16 fl oz, ceremonial grade","Contains milk","Keep refrigerated","Best by FEB 30 2027"], wrong:5, why:"February 30 doesn't exist."},
+ {title:"Check the menu board", kind:"menu", parts:["Matcha latte  $6","Oat milk  +$1","Make it large  +$1","Large oat matcha latte  $9","Strawberry matcha  $7"], wrong:3, why:"$6 + $1 + $1 is $8, not $9."},
+ {title:"Approve the Instagram post", kind:"post", parts:["Matchavelli  @matchavelli","Holiday menu drops Friday!","Free Matchavelli for the first 50 customers.","Friday, December 32, 8 AM to noon","Tag a friend who needs this"], wrong:3, why:"December only has 31 days."},
+];
+/* One mini game a day */
+const GAMES = ["match","build","scramble"];
+const WORDS = [["AHCTMA","MATCHA"],["KSIWH","WHISK"],["YEHNO","HONEY"]];
+const RECIPE = ["Ice","Ceremonial matcha","Oat milk","Honey"];
+const PAIRS = ["Matcha","Oat milk","Honey"];
+const CASES = [
+ {title:"Who gets the credit?", sit:"Last week you pitched the strawberry matcha. Today a store manager presented it to the CEO as their own idea, and everyone loved it.",
+  opts:[["Speak up at the next meeting and show your notes","Pfeffer's first rule. Get out of your own way. People who don't claim credit rarely get it."],
+        ["Talk to the manager privately first","You protect the relationship, but the CEO still thinks it was their idea."],
+        ["Say nothing and remember it","Greene's Law 7. They let you do the work and took the credit. Now you hold something you can use later."]]},
+ {title:"Can I carry that for you?", sit:"A coworker you barely know has a dock pass and offers to deliver your oat milk card, since they're heading there anyway.",
+  opts:[["Say no, and find someone you already trust","Low risk. You keep control of who holds your resource, but it costs you time."],
+        ["Hand it over, it's just one card","Friendly people get favors. The friendliest people are also the hardest to suspect."],
+        ["Hand it over and watch where they go","You traded the card for information. Now you have a test, not just a favor."]]},
+ {title:"Put on the spot", sit:"In front of everyone, the CEO asks if the coworker you handed your card to is a thief. You honestly aren't sure.",
+  opts:[["Say you aren't sure and explain why","Honest. In a room that rewards confidence, doubt can read as weakness."],
+        ["Answer with confidence, yes or no","Pfeffer's rule on appearing powerful. Confidence persuades even when the facts are thin."],
+        ["Say someone else knows more and pass it on","Greene's Law 26. Keep your hands clean. Someone else takes the risk of being wrong."]]},
+];
+const DEBRIEF = [
+ "Who did you trust with your card, and why them?",
+ "Dock passes got scarcer every day. Who ended up holding the most cards, and how did they get them?",
+ "Did anyone have power without a big title? Where did it come from?",
+ "How did people frame what happened at the meetings? Did the story beat the evidence?",
+ "Thieves, how did you get people to hand you their cards?",
+ "Which power type did you see most this week? Which one would you actually use at work?",
+];
+
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function drop(k){try{localStorage.removeItem(k)}catch(e){}}
+
+/* ============ PLAYER ============ */
+const PK="mv7-player";
+let P=load(PK);
+let ui={pick:null,nm:"",pwFor:null,pwErr:"",open:null};
+function ps(){save(PK,P)}
+function renderJoin(){
+  const pk=ui.pick;
+  $("#app").innerHTML=`<div class="wrap"><span class="pill">Matchavelli</span><h1>Clock in</h1>
+   <p class="mute">Type your first name and tap the color on your sheet.</p>
+   <div class="card"><input id="nm" class="field" style="width:100%" placeholder="First name" maxlength="20" value="${esc(ui.nm)}">
+    <h3>Your color</h3><div class="swatches">${SEATS.filter(s=>!["gold","purple"].includes(s.id)).map(s=>`<button class="sw ${pk===s.id?"sel":""}" data-sw="${s.id}" style="background:${s.hex};color:${s.ink}">${s.name}</button>`).join("")}</div>
+    <p style="margin-top:14px"><button class="btn" id="go" ${pk?"":"disabled"}>${pk?"I'm "+SEAT[pk].name:"Pick your color"}</button></p></div></div>`;
+  document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{ui.nm=$("#nm").value;ui.pick=b.dataset.sw;renderJoin()});
+  $("#go").onclick=()=>{const n=$("#nm").value.trim();if(!n){$("#nm").focus();return}
+    P={name:n,seat:ui.pick,day:0,open:[true,false,false,false],q:{},sp:{},g:{},cs:{},miss:0};ps();renderPlayer()};
+}
+function dayDone(d){return !!(P.sp&&P.sp[d])&&!!(P.g&&P.g[d])&&!!P.q[d]&&P.cs[d]!=null}
+function renderPlayer(){
+  if(!P)return renderJoin();
+  const s=SEAT[P.seat],labels=["Mon","Tue","Wed","Wrap-up"];
+  document.documentElement.style.setProperty("--seat",s.hex);document.documentElement.style.setProperty("--seat-ink",s.ink);
+  $("#app").innerHTML=`<div class="top"><div class="serif">${s.name} &middot; ${s.role}</div><div class="small" style="opacity:.85">${esc(P.name)}</div></div>
+  <div class="wrap">
+   <div class="days">${labels.map((l,i)=>`<button data-day="${i}" class="${i===P.day?"on":""} ${P.open[i]?"":"lock"}">${P.open[i]?l:"&#128274; "+l}</button>`).join("")}</div>
+   ${ui.pwFor!=null?`<div class="card"><p>The password for <b>${labels[ui.pwFor]}</b> is on the big screen.</p><div class="row"><input id="pw" class="field" style="flex:1" placeholder="Password" autocapitalize="characters"><button class="btn" id="pwgo">Unlock</button><button class="btn ghost" id="pwx">Cancel</button></div><p class="bad">${ui.pwErr}</p></div>`:""}
+   <div id="pane"></div>
+   <p class="small mute" style="margin-top:32px">Picked the wrong color? <button class="btn sm ghost" id="out">Clock out</button></p></div>`;
+  document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{const d=+b.dataset.day;
+    if(P.open[d]){P.day=d;ui.pwFor=null;ui.open=null;G={};ps();renderPlayer()}else{ui.pwFor=d;ui.pwErr="";renderPlayer();$("#pw").focus()}});
+  if($("#pwgo")){const tryPw=()=>{const d=ui.pwFor;if($("#pw").value.trim().toUpperCase()===PASSWORDS[d]){for(let i=0;i<=d;i++)P.open[i]=true;P.day=d;ui.pwFor=null;ui.open=null;G={};ps()}else ui.pwErr="Not quite. Check the big screen.";renderPlayer()};
+    $("#pwgo").onclick=tryPw;$("#pw").onkeydown=e=>{if(e.key==="Enter")tryPw()};$("#pwx").onclick=()=>{ui.pwFor=null;renderPlayer()}}
+  $("#out").onclick=()=>{const b=$("#out");if(b.dataset.sure){drop(PK);P=null;ui={pick:null,nm:"",pwFor:null,pwErr:"",open:null};renderJoin()}else{b.dataset.sure=1;b.textContent="Tap again to erase and clock out"}};
+  P.day===3?paneWrap():paneDay(P.day);
+}
+function paneDay(d){
+  const s=SEAT[P.seat],cs=CASES[d];
+  if(dayDone(d)&&ui.open!=="review"){
+    $("#pane").innerHTML=`<div class="donecard"><div class="small" style="opacity:.9">${DAYS[d]}</div><div class="big">DONE</div><div style="font-size:22px;font-weight:700;margin-top:8px">${s.name}</div>
+     <p style="margin:14px 0 0;font-size:18px"><b>Raise your hand.</b> The COO will come by with your ingredient card, and maybe a dock pass.</p></div>
+     <div class="card"><b>Next.</b> You can't deliver your own card. At talk time, hand it to someone with a dock pass, or someone who'll pass it to one. Pick carefully.</div>
+     <button class="btn ghost sm" id="rev">Look back at today's tasks</button>`;
+    $("#rev").onclick=()=>{ui.open="review";renderPlayer()};return;
+  }
+  P.sp=P.sp||{};P.g=P.g||{};
+  const n=[P.sp[d],P.g[d],P.q[d],P.cs[d]!=null].filter(Boolean).length;
+  let html=`<p class="mute small">${DAYS[d]} work. ${n} of 4 done. Finish all 4 to get your ingredient card.</p>`;
+  const sp=SPOT[d],spd=!!P.sp[d];
+  html+=`<div class="card task ${spd?"done":""}"><span class="pill">1. Work check</span><h2 style="margin-top:8px">${sp.title}</h2><p class="mute small">One thing is wrong. Tap it before it goes out.</p>
+   <div class="${sp.kind}">${sp.parts.map((x,i)=>`<button class="tap ${spd&&i===sp.wrong?"right":""}" data-sp="${i}" ${spd?"disabled":""}>${esc(x)}</button>`).join("")}</div><p class="msg">${spd?`<span class="ok">Caught it.</span> ${esc(sp.why)}`:""}</p></div>`;
+  html+=`<div class="card task ${P.g[d]?"done":""}"><span class="pill">2. Mini game</span>${gameHTML(d)}</div>`;
+  const qq=QUIZ[d],qd=!!P.q[d];
+  html+=`<div class="card task ${qd?"done":""}"><span class="pill">3. Power check</span><h2 style="margin-top:8px">${esc(qq.q)}</h2>
+   <div class="row">${BASES.map(b=>`<button class="btn sm ${qd&&b===qq.a?"":"ghost"}" data-q="${b}" ${qd?"disabled":""}>${b}</button>`).join("")}</div><p class="msg"></p>${qd?`<div class="lesson">${esc(LESSON[qq.a])}</div>`:""}</div>`;
+  const pk=P.cs[d];
+  html+=`<div class="card task ${pk!=null?"done":""}"><span class="pill">4. Make a call</span><h2 style="margin-top:8px">${esc(cs.title)}</h2><p>${esc(cs.sit)}</p><p class="mute small">No right answer. What do you do?</p>
+   ${cs.opts.map((o,i)=>`<button class="opt ${pk===i?"pick":""}" data-c="${i}" ${pk!=null?"disabled":""}>${esc(o[0])}</button>`).join("")}
+   ${pk!=null?`<div class="lesson">${esc(cs.opts[pk][1])}</div>`:""}</div>`;
+  if(dayDone(d))html+=`<button class="btn" id="back">Back to my DONE screen</button>`;
+  $("#pane").innerHTML=html;
+  document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{if(+b.dataset.sp===SPOT[d].wrong){P.sp[d]=true;ps();renderPlayer()}else{P.miss++;ps();b.classList.add("wrong");b.closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not that one. Look again.</span>`}});
+  document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{if(b.dataset.q===QUIZ[d].a){P.q[d]=true;ps();renderPlayer()}else{P.miss++;ps();b.classList.add("no");b.closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not quite. Try again.</span>`}});
+  wireGame(d);
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{P.cs[d]=+b.dataset.c;ps();renderPlayer()});
+  if($("#back"))$("#back").onclick=()=>{ui.open=null;renderPlayer()};
+}
+let G={};
+function gameHTML(d){const kind=GAMES[d],done=!!P.g[d];
+  if(kind==="scramble"){const w=G.w||0;
+    return `<h2 style="margin-top:8px">Unscramble the supplies</h2><p class="mute small">Three quick words from the stockroom.</p>
+     ${done?`<p class="ok">Stockroom sorted.</p>`:`<p style="font-size:28px;font-weight:800;letter-spacing:.2em;margin:6px 0">${WORDS[w][0]}</p><p class="small mute">Word ${w+1} of 3</p>
+     <div class="row"><input id="scr" class="field" style="flex:1;text-transform:uppercase" placeholder="Your answer" autocapitalize="characters"><button class="btn" id="scrgo">Check</button></div><p class="msg"></p>`}`}
+  if(kind==="build"){const st=G.step||0,order=G.order||(G.order=[...RECIPE].sort(()=>Math.random()-.5));
+    return `<h2 style="margin-top:8px">Build a Matchavelli</h2><p class="mute small">Add in order: ${RECIPE.join(", then ")}.</p>
+     ${done?`<p class="ok">Order up.</p>`:`<div class="row">${order.map(x=>`<button class="btn ${RECIPE.indexOf(x)<st?"":"ghost"}" data-bd="${esc(x)}" ${RECIPE.indexOf(x)<st?"disabled":""}>${esc(x)}</button>`).join("")}</div><p class="msg"></p>`}`}
+  const deck=G.deck||(G.deck=[...PAIRS,...PAIRS].sort(()=>Math.random()-.5)),up=G.up||[],got=G.got||[];
+  return `<h2 style="margin-top:8px">Match the supplies</h2><p class="mute small">Flip two at a time. Find all 3 pairs.</p>
+   ${done?`<p class="ok">All matched.</p>`:`<div class="tiles">${deck.map((x,i)=>`<button class="tile ${got.includes(i)?"got":up.includes(i)?"up":""}" data-tl="${i}">${got.includes(i)||up.includes(i)?esc(x):"?"}</button>`).join("")}</div>`}`}
+function wireGame(d){const kind=GAMES[d];const win=()=>{P.g[d]=true;G={};ps();renderPlayer()};
+  if(kind==="scramble"&&$("#scrgo")){const chk=()=>{const w=G.w||0;if($("#scr").value.trim().toUpperCase()===WORDS[w][1]){G.w=w+1;if(G.w>=WORDS.length)win();else renderPlayer()}else $("#scrgo").closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Not quite. Try again.</span>`};
+    $("#scrgo").onclick=chk;$("#scr").onkeydown=e=>{if(e.key==="Enter")chk()}}
+  document.querySelectorAll("[data-bd]").forEach(b=>b.onclick=()=>{const st=G.step||0;
+    if(b.dataset.bd===RECIPE[st]){G.step=st+1;if(G.step>=RECIPE.length)win();else renderPlayer()}else{G.step=0;renderPlayer();document.querySelector("[data-bd]").closest(".card").querySelector(".msg").innerHTML=`<span class="bad">Wrong order. Start over.</span>`}});
+  document.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>{const i=+b.dataset.tl;G.up=G.up||[];G.got=G.got||[];
+    if(G.got.includes(i)||G.up.includes(i)||G.lock)return;G.up.push(i);
+    if(G.up.length===2){const [a,c]=G.up;if(G.deck[a]===G.deck[c]){G.got.push(a,c);G.up=[];if(G.got.length===G.deck.length)return win();renderPlayer()}
+      else{G.lock=true;renderPlayer();setTimeout(()=>{G.up=[];G.lock=false;renderPlayer()},700)}}else renderPlayer()});
+}
+function paneWrap(){
+  $("#pane").innerHTML=`<div class="card"><h2>Your calls this week</h2>${[0,1,2].map(d=>P.cs[d]!=null?`<p><b>${esc(CASES[d].title)}</b> ${esc(CASES[d].opts[P.cs[d]][0])}.</p>`:"").join("")||`<p class="mute">None.</p>`}<p class="small mute">Quiz misses: ${P.miss}</p></div>
+   <div class="card"><h2>Talk about it</h2><ol>${DEBRIEF.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join("")}</ol></div>`;
+}
+
+/* ============ NARRATOR + PROJECTOR ============ */
+const NK="mv6-narr";
+const PH=[{name:"Monday morning meeting",min:7,day:-1,say:"Our Matchavelli recipe was leaked. Two people in this room are secretly stocking the closed Old Town store to open a copycat shop. Find them by Wednesday.",
+  script:"CEO and COO open in character. Hand out role sheets and sealed thief slips (each thief slip includes one spare dock pass). Players open the link and tap their color. Leave the rules on screen."}];
+DAYS.forEach((dn,i)=>{
+  PH.push({name:dn+", work",min:4,day:i,pw:i,say:(i?"Unlock "+dn+" with the password. ":"")+"Do your 4 tasks. When you see DONE, raise your hand and the COO brings your ingredient card, and maybe a dock pass.",script:"COO walks to anyone with a hand up, checks the DONE screen, gives an ingredient card, and decides who gets a dock pass. Late finishers get theirs last."});
+  PH.push({name:dn+", talk",min:4,day:i,passes:true,say:`${PASSES[i]} dock passes today. You can't deliver your own card. Hand it to someone you trust, in the open. They deliver it or pass it on. Nobody holds a card when the dock closes.`,script:"Passes went out with the cards. Operations Coordinator runs the dock line, one at a time. Call time at 0:00."});
+  PH.push({name:dn+", count",min:1,day:i,say:"Dock is closed. Counting.",script:"Open Old Town only. Count it, write the number on the whiteboard, and seal the cards in an envelope marked "+dn+". Anyone still holding a card is named as late."});
+  PH.push({name:dn+(i===2?", final vote":", meeting"),min:5,day:i,say:i===0?"Missing orders are on the board. No firing today. Talk it through.":i===1?"Monday's envelope is open. Whose cards went missing, and who did they give them to? Then vote.":"Tuesday's and today's envelopes are open. Last vote. If a thief survives and Old Town has 5 or more, the thieves win.",
+    script:i===0?"No firing on Monday. Marketing Director opens with 30 seconds. CEO runs the floor.":i===1?"Read Monday's envelope out loud, color by color. Marketing Director opens, CEO runs the floor, show of hands, CEO breaks ties.":"Read Tuesday's and Wednesday's envelopes. Final vote. Then reveal the thieves."});
+});
+PH.push({name:"Reveal and debrief",min:12,day:3,pw:3,say:"Unlock Wrap-up with the password. Thieves, stand up. Then let's talk.",script:"Thieves reveal themselves and explain how they got cards. Then go through the questions on screen."});
+const RULES=["Two secret thieves want 5 cards in the closed Old Town store.","Finish your 4 phone tasks, raise your hand, and the COO brings your card.","You can't deliver your own card. Hand it off in the open.","Only people with a dock pass can deliver. Passes get scarcer each day.","You can deliver a card or pass it on. Nobody holds one when the dock closes.","The dock is private, one person at a time.","Missing colors are revealed the next day. Wednesday's are revealed right away.","No firing Monday. Show of hands after that, CEO breaks ties.","Thieves win with 5 or more in Old Town and one thief still employed. Everyone else wins otherwise."];
+function blankN(){return {ph:0,endsAt:null,remain:PH[0].min*60,run:false}}
+let N=load(NK)||blankN();
+function ns(){save(NK,N)}
+function left(){return N.run&&N.endsAt?Math.max(0,Math.round((N.endsAt-Date.now())/1000)):N.remain}
+function fmt(t){return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function renderNarrator(){
+  document.documentElement.style.setProperty("--seat","#18251A");document.documentElement.style.setProperty("--seat-ink","#F5F1E6");
+  const ph=PH[N.ph];
+  $("#app").innerHTML=`<div class="top"><div class="serif">Narrator</div><div class="small">Run the clock here. Put the Projector view on the big screen.</div></div>
+  <div class="wrap">
+   <div class="card"><p><b>${ph.name}</b> &middot; ${N.ph+1} of ${PH.length}</p>
+    <div id="nt" style="font-size:64px;font-weight:700;font-variant-numeric:tabular-nums">${fmt(left())}</div>
+    <div class="row"><button class="btn sm ghost" id="prev">Back</button><button class="btn sm" id="run">${N.run?"Pause":"Start"}</button><button class="btn sm ghost" id="plus">+1 min</button><button class="btn sm" id="next">Next phase</button></div>
+    <p><b>You do.</b> ${esc(ph.script)}</p>${ph.pw!=null&&PASSWORDS[ph.pw]?`<p class="small">Password on screen: <b>${PASSWORDS[ph.pw]}</b></p>`:""}${ph.passes?`<p class="small">Dock passes today: <b>${PASSES[ph.day]}</b></p>`:""}</div>
+   <div class="card"><h2>Run of show</h2><ol class="small">${PH.map((p,i)=>`<li style="${i===N.ph?"font-weight:700":""}">${p.name}, ${p.min} min</li>`).join("")}</ol><p class="small mute">Total ${PH.reduce((a,p)=>a+p.min,0)} minutes.</p></div>
+   <div class="card"><button class="btn sm ghost" id="reset">Reset clock</button></div></div>`;
+  const re=()=>{ns();renderNarrator()};const go=i=>{N.ph=i;N.run=false;N.remain=PH[i].min*60;re()};
+  $("#prev").onclick=()=>{if(N.ph>0)go(N.ph-1)};$("#next").onclick=()=>{if(N.ph<PH.length-1)go(N.ph+1)};
+  $("#run").onclick=()=>{if(N.run){N.remain=left();N.run=false}else{N.endsAt=Date.now()+N.remain*1000;N.run=true}re()};
+  $("#plus").onclick=()=>{if(N.run)N.endsAt+=60000;else N.remain+=60;re()};
+  $("#reset").onclick=()=>{N=blankN();re()};
+}
+function renderScreen(){
+  N=load(NK)||blankN();const ph=PH[N.ph],t=left();
+  let mid=`<p class="say">${esc(ph.say)}</p>`;
+  if(ph.pw!=null&&PASSWORDS[ph.pw])mid+=`<p class="say">Password <span class="chip">${PASSWORDS[ph.pw]}</span></p>`;
+  if(ph.passes)mid+=`<p class="say">Dock passes today <span class="chip">${PASSES[ph.day]}</span></p>`;
+  if(N.ph===0)mid+=`<p class="say" style="margin-top:14px">Join at <span class="chip" style="font-size:clamp(28px,3.4vw,44px)">${SITE}</span></p>`;
+  if(ph.day===3)mid+=`<ol class="say">${DEBRIEF.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join("")}</ol>`;
+  $("#app").innerHTML=`<div class="screen"><div class="serif" style="font-size:18px;opacity:.7">Matchavelli &middot; ${N.ph+1} of ${PH.length}</div>
+   <div class="phase">${ph.name}</div><div class="timer" style="color:${t<=30&&N.run?"#FF9A8F":"#F5F1E6"}">${fmt(t)}</div>${mid}
+   ${ph.day!==3?`<div class="rules">${RULES.map(r=>`<div style="break-inside:avoid;margin:0 0 6px">${esc(r)}</div>`).join("")}</div>`:""}</div>`;
+}
+
+/* ============ ROUTER ============ */
+function route(){
+  const h=location.hash.slice(1);
+  if(h==="narrator")renderNarrator();else if(h==="screen")renderScreen();else{document.documentElement.style.removeProperty("--seat");renderPlayer()}
+  if(DEMO){const v=["play","narrator","screen"],l=["Player","Narrator","Projector"],cur=h||"play";
+    $("#demo").innerHTML=`<span>Draft demo</span>${v.map((x,i)=>`<a href="#${x}" class="${cur===x?"on":""}">${l[i]}</a>`).join("")}<button id="dreset">Reset demo</button>`;
+    $("#dreset").onclick=()=>{drop(PK);drop(NK);P=null;N=blankN();ui={pick:null,nm:"",pwFor:null,pwErr:"",open:null};route()};
+  }else{const dm=$("#demo");if(dm)dm.remove()}
+}
+window.__mvG=()=>G;
+window.addEventListener("hashchange",route);
+window.addEventListener("storage",e=>{if(e.key===NK&&location.hash==="#screen")renderScreen()});
+setInterval(()=>{const h=location.hash;if(h==="#screen")renderScreen();else if(h==="#narrator"){const el=$("#nt");if(el)el.textContent=fmt(left())}},500);
+route();
+}
+</script>
+</body>
+</html>
